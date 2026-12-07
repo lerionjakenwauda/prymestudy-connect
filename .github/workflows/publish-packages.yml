@@ -114,7 +114,16 @@ jobs:
           node --version
           npm --version
           node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); if(a<11||(a===11&&(b<5||(b===5&&c<1))))process.exit(1)' "$(npm --version)"
-          npm publish dist/*.tgz --access public
+          # npm interprets bare owner/name-like paths as GitHub shorthand.
+          # An absolute local tarball path unambiguously selects a file.
+          shopt -s nullglob
+          packages=("$PWD"/dist/*.tgz)
+          if [[ "${#packages[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one Node distribution tarball"
+            exit 1
+          fi
+          test -f "${packages[0]}"
+          npm publish "${packages[0]}" --access public --registry https://registry.npmjs.org
 
   pypi_build:
     name: Build verified Python distribution
