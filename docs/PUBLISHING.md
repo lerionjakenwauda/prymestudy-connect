@@ -40,17 +40,7 @@ Package:
 
 The TypeScript package metadata is in `sdk/typescript/package.json`.
 
-Before the first publication:
-
-1. Ensure the `@prymestudy` npm scope/organization exists and your npm account can publish to it.
-2. Create an npm automation/granular token with only the permissions needed to publish this package.
-3. Add the token to the GitHub repository Actions secret:
-
-```text
-NPM_TOKEN
-```
-
-Then run **Publish Connect Packages** in GitHub Actions for the released version.
+For the existing public package, sign in to npm as an authorized maintainer and open package Settings → Trusted publishing. Register GitHub Actions with owner `lerionjakenwauda`, repository `prymestudy-connect`, workflow `publish-packages.yml`, and no environment name. Allow `npm publish` if prompted. Run **Publish Connect Packages** from `main` for the released version with package `npm`. No long-lived npm token is required.
 
 After publication, verify from a clean directory:
 
@@ -61,7 +51,7 @@ npm install @prymestudy/connect@1.0.1
 node -e "import('@prymestudy/connect').then(() => console.log('ok'))"
 ```
 
-Never expose `NPM_TOKEN` to application code or package contents.
+The publishing job uses OIDC with npm 11.5.1 or later and Node 24. Protect the main branch and restrict publishing workflow access.
 
 ## PyPI
 

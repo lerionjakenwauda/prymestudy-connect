@@ -64,43 +64,57 @@ jobs:
           python scripts/security_scan.py
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-  npm:
-    permissions:
-      contents: read
-      id-token: write
-    name: Publish npm package
+  npm_build:
+    name: Build verified Node distribution
     needs: verify
     if: ${{ inputs.package == 'all' || inputs.package == 'npm' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: v${{ inputs.version }}
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Install, test and build
+          node-version: "24"
+      - name: Test and package
         working-directory: sdk/typescript
         run: |
           npm install --no-fund
           npm audit --audit-level=high
           npm test
+          mkdir -p ../../dist
+          npm pack --pack-destination ../../dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: node-distribution
+          path: dist/*.tgz
+          if-no-files-found: error
 
-      - name: Prepare npm provenance metadata
-        working-directory: sdk/typescript
+  npm:
+    name: Publish npm package (OIDC)
+    needs: npm_build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: node-distribution
+          path: dist
+      - name: Publish using npm Trusted Publishing
+        shell: bash
         run: |
-          npm pkg set repository.type=git
-          npm pkg set repository.url=git+https://github.com/lerionjakenwauda/prymestudy-connect.git
-          npm pkg set repository.directory=sdk/typescript
-
-      - name: Publish
-        working-directory: sdk/typescript
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+          set -euo pipefail
+          node --version
+          npm --version
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); if(a<11||(a===11&&(b<5||(b===5&&c<1))))process.exit(1)' "$(npm --version)"
+          npm publish dist/*.tgz --access public
 
   pypi_build:
     name: Build verified Python distribution
