@@ -19,7 +19,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   verify:
@@ -43,10 +42,15 @@ jobs:
 
       - name: Verify tag, package versions and changelog
         id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="${{ inputs.version }}"
+          VERSION="$RELEASE_VERSION"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "v$VERSION" --json isDraft,isPrerelease --jq 'select(.isDraft == false and .isPrerelease == false) | .isDraft' | grep -Fx false >/dev/null
           test "$(git describe --tags --exact-match)" = "v${VERSION}"
           NODE_VERSION="$(node -p "require('./sdk/typescript/package.json').version")"
           PYTHON_VERSION="$(python - <<'PY'
@@ -61,6 +65,9 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
   npm:
+    permissions:
+      contents: read
+      id-token: write
     name: Publish npm package
     needs: verify
     if: ${{ inputs.package == 'all' || inputs.package == 'npm' }}
@@ -95,8 +102,8 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
 
-  pypi:
-    name: Publish PyPI package
+  pypi_build:
+    name: Build verified Python distribution
     needs: verify
     if: ${{ inputs.package == 'all' || inputs.package == 'pypi' }}
     runs-on: ubuntu-latest
@@ -125,10 +132,30 @@ jobs:
           python -m unittest discover -s sdk/python/tests -v
 
       - name: Build distribution
-        run: python -m build --outdir dist sdk/python
+        run: |
+          python -m build --outdir dist sdk/python
+          python -m twine check dist/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: python-distributions
+          path: dist/*
+          if-no-files-found: error
 
-      - name: Publish
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-        run: python -m twine upload --non-interactive dist/*
+  pypi:
+    name: Publish PyPI package (OIDC)
+    needs: pypi_build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: python-distributions
+          path: dist
+      - name: Publish using PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+

@@ -73,17 +73,7 @@ prymestudy-connect
 
 The Python package metadata is in `sdk/python/pyproject.toml`.
 
-Before the first publication:
-
-1. Ensure the PrymeStudy PyPI account/project ownership is ready.
-2. Create a project-scoped PyPI API token.
-3. Add the token to the GitHub repository Actions secret:
-
-```text
-PYPI_API_TOKEN
-```
-
-Then run **Publish Connect Packages** for the released version.
+Before the first publication, register a pending trusted publisher at https://pypi.org/manage/account/publishing/ with project `prymestudy-connect`, GitHub owner `lerionjakenwauda`, repository `prymestudy-connect`, workflow `publish-packages.yml`, and no environment name. Run **Publish Connect Packages** from `main` for the released version with package `pypi`. The workflow uses job-scoped OIDC permissions and no PyPI API token.
 
 After publication, verify from a clean virtual environment:
 
@@ -95,7 +85,7 @@ pip install prymestudy-connect==1.0.1
 python -c "import prymestudy_connect; print('ok')"
 ```
 
-The static token can later be replaced with PyPI Trusted Publishing after the project/publisher relationship is configured.
+After the first successful publication, the pending publisher becomes active. Protect the main branch and restrict who can run publishing workflows.
 
 ## Packagist / Composer
 
