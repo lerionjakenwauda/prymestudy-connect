@@ -94,3 +94,30 @@ test("uses central Auth audience, caches token and refuses redirects", async () 
     globalThis.fetch = originalFetch;
   }
 });
+
+test("rejects external authority paths before requesting a token", async () => {
+  const client = new ConnectClient(config());
+  for (const path of ["//example.invalid/capture", "/\\example.invalid/capture", "/\t/example.invalid/capture"]) {
+    await assert.rejects(client.request("GET", path), /origin-relative/);
+  }
+});
+
+test("accepts traditional SEC1 P-256 private keys for signing", async () => {
+  const oldFetch = globalThis.fetch;
+  const key = generateKeyPairSync("ec", {
+    namedCurve: "P-256",
+    privateKeyEncoding: { type: "sec1", format: "pem" },
+    publicKeyEncoding: { type: "spki", format: "pem" },
+  }).privateKey;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify(calls.length === 1
+      ? { access_token: "pct_test_example", expires_in: 300 }
+      : { job_id: "job-example" }), {status: 200});
+  };
+  try {
+    await new ConnectClient(config({privateKeyPem: key})).getSyncJob("job-example");
+    assert.equal(calls.length, 2);
+  } finally { globalThis.fetch = oldFetch; }
+});

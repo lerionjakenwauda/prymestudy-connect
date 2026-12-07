@@ -67,8 +67,9 @@ PrymeStudy Connect v1 uses ES256 client assertions. The **private key stays with
 OpenSSL example:
 
 ```bash
-openssl ecparam -name prime256v1 -genkey -noout -out connect-private.pem
-openssl ec -in connect-private.pem -pubout -out connect-public.pem
+umask 077
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1 -out connect-private.pem
+openssl pkey -in connect-private.pem -pubout -out connect-public.pem
 ```
 
 Protect the private key using the institution's secret-management system. Do not commit it to source control or ship it to browser/mobile code.
@@ -91,6 +92,8 @@ approved scopes
 ```
 
 The SDK creates a short-lived ES256 `private_key_jwt` client assertion, exchanges it with PrymeStudy Identity for an opaque access token, caches the token until shortly before expiry and sends scoped API calls with `Authorization: Bearer ...`.
+
+For runnable request examples, see [Integration walkthrough](INTEGRATION_WALKTHROUGH.md). Use the endpoint and credentials assigned to your environment; do not infer a sandbox hostname from the production hostname.
 
 ## 6. Use the required capability
 

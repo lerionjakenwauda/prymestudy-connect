@@ -96,6 +96,18 @@ class ConnectClientTest(unittest.TestCase):
         self.assertEqual(api_request.headers["Authorization"], "Bearer pct_test_example_access_token")
         self.assertEqual(api_request.headers["Idempotency-Key"], "idem_first_123456")
 
+    def test_rejects_external_authority_paths_before_authentication(self) -> None:
+        requests = []
+        def handler(request):
+            requests.append(request)
+            raise AssertionError("Invalid paths must not make network requests")
+        with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+            client = ConnectClient(config(), http=http)
+            for path in ("//example.invalid/capture", "/\\example.invalid/capture", "/\t/example.invalid/capture"):
+                with self.assertRaisesRegex(ValueError, "origin-relative"):
+                    client.request("GET", path)
+        self.assertEqual(requests, [])
+
     def test_redirect_response_is_not_followed(self) -> None:
         requests: list[httpx.Request] = []
 

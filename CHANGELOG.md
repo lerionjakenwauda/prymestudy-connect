@@ -6,6 +6,11 @@ The project follows semantic versioning and the compatibility policy in `docs/VE
 
 ## [Unreleased]
 
+- Add a searchable, responsive developer documentation portal and static CI build.
+- Correct SIS/LMS request examples to match the OpenAPI items envelope and current scopes.
+- Harden Python and Node authenticated request URL construction; support traditional P-256 PEM keys in Node signing.
+- Document the dedicated documentation hostname deployment and existing-portal onboarding.
+
 ## [1.0.0] - 2026-09-18
 
 ### Added

@@ -132,8 +132,12 @@ class ConnectClient:
         json: Mapping[str, Any] | None = None,
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
-        if not path.startswith("/"):
-            raise ValueError("Connect API paths must start with /")
+        if not path.startswith("/") or path.startswith("//") or any(ord(c) <= 32 or ord(c) == 127 or c == "\\" for c in path):
+            raise ValueError("Connect API paths must be origin-relative")
+        url = urljoin(self.config.api_base_url.rstrip("/") + "/", path)
+        base, target = urlparse(self.config.api_base_url), urlparse(url)
+        if (target.scheme, target.netloc) != (base.scheme, base.netloc):
+            raise ValueError("Connect API paths must stay on the configured origin")
 
         headers = {
             "Accept": "application/json",
@@ -143,7 +147,6 @@ class ConnectClient:
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
 
-        url = urljoin(self.config.api_base_url.rstrip("/") + "/", path.lstrip("/"))
         kwargs: dict[str, Any] = {"headers": headers, "follow_redirects": False}
         if json is not None:
             kwargs["json"] = dict(json)

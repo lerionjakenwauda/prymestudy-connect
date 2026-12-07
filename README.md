@@ -30,6 +30,10 @@
 
 ---
 
+## Developer documentation
+
+The documentation portal source is maintained in this repository. Its intended public address is **https://docs.prymestudy.com/**; until DNS and HTTPS deployment are verified, use [Getting started](docs/GETTING_STARTED.md), [Integration walkthrough](docs/INTEGRATION_WALKTHROUGH.md) and the [OpenAPI contract](openapi/connect-v1.yaml). See [documentation hosting](docs/DOCUMENTATION_HOSTING.md) for deployment instructions.
+
 ## What is PrymeStudy Connect?
 
 **PrymeStudy Connect** is PrymeStudy's public institutional and developer integration platform.
@@ -247,7 +251,7 @@ This repository maintains first-class SDK implementations for:
 
 ## Installation
 
-Official registry coordinates for tagged SDK releases are:
+Official registry coordinates for tagged SDK releases are listed below. Verify publication before installing; the GitHub source is available independently of registry releases.
 
 ```bash
 # TypeScript / Node.js

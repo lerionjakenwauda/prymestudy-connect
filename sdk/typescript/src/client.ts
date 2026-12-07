@@ -92,10 +92,13 @@ export class ConnectClient {
     body?: Record<string, unknown>,
     idempotencyKey?: string,
   ): Promise<T> {
-    if (!path.startsWith("/")) throw new TypeError("Connect API paths must start with /.");
-
+    const base = new URL(ensureTrailingSlash(this.#config.apiBaseUrl));
+    if (!path.startsWith("/") || path.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(path)) {
+      throw new TypeError("Connect API paths must be origin-relative.");
+    }
+    const url = new URL(path, base);
+    if (url.origin !== base.origin) throw new TypeError("Connect API paths must stay on the configured origin.");
     const token = await this.#getAccessToken();
-    const url = new URL(path.replace(/^\/+/, ""), ensureTrailingSlash(this.#config.apiBaseUrl));
     const headers = new Headers({
       Accept: "application/json",
       Authorization: `Bearer ${token}`,
@@ -171,7 +174,8 @@ export class ConnectClient {
 
   async #clientAssertion(now: number): Promise<string> {
     if (!this.#signingKey) {
-      this.#signingKey = await importPKCS8(this.#config.privateKeyPem, this.#config.algorithm);
+      const pkcs8 = createPrivateKey(this.#config.privateKeyPem).export({ type: "pkcs8", format: "pem" });
+      this.#signingKey = await importPKCS8(String(pkcs8), this.#config.algorithm);
     }
 
     return new SignJWT({})
