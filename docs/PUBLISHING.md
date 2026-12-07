@@ -8,7 +8,7 @@ The public protocol and SDK source live in this repository. Production access to
 
 1. Merge the prepared release commit to `main`.
 2. Confirm **Connect CI** and **Connect Security** are green on the exact main commit.
-3. Create and push the version tag, for example `v1.0.0`.
+3. Create and push the version tag, for example `v1.0.1`.
 4. Wait for **Connect Release** to create the GitHub release and checksummed artifacts.
 5. Publish npm and PyPI packages from the exact tag using **Publish Connect Packages**.
 6. Submit/refresh the Composer package on Packagist using this repository.
@@ -22,8 +22,8 @@ The release workflow runs only from an immutable semantic-version tag:
 ```bash
 git switch main
 git pull --ff-only origin main
-git tag -a v1.0.0 -m "PrymeStudy Connect v1.0.0"
-git push origin v1.0.0
+git tag -a v1.0.1 -m "PrymeStudy Connect v1.0.1"
+git push origin v1.0.1
 ```
 
 The tag triggers `.github/workflows/release.yml`, which verifies package versions and changelog state, reruns security/test gates, builds the PHP/TypeScript/Python artifacts, generates SHA-256 checksums, creates provenance attestations and creates the GitHub release.
@@ -57,7 +57,7 @@ After publication, verify from a clean directory:
 ```bash
 mkdir connect-node-smoke && cd connect-node-smoke
 npm init -y
-npm install @prymestudy/connect@1.0.0
+npm install @prymestudy/connect@1.0.1
 node -e "import('@prymestudy/connect').then(() => console.log('ok'))"
 ```
 
@@ -91,7 +91,7 @@ After publication, verify from a clean virtual environment:
 python -m venv .venv
 # activate the environment for your shell
 python -m pip install --upgrade pip
-pip install prymestudy-connect==1.0.0
+pip install prymestudy-connect==1.0.1
 python -c "import prymestudy_connect; print('ok')"
 ```
 
@@ -119,7 +119,7 @@ https://github.com/lerionjakenwauda/prymestudy-connect
 3. Confirm Packagist detects the package name `prymestudy/connect`.
 4. Enable the GitHub/Packagist update hook if desired so future Git tags update automatically.
 
-After Packagist has indexed `v1.0.0`, verify from a clean project:
+After Packagist has indexed `v1.0.1`, verify from a clean project:
 
 ```bash
 mkdir connect-php-smoke && cd connect-php-smoke
@@ -133,9 +133,9 @@ php -r "require 'vendor/autoload.php'; echo class_exists('PrymeStudy\\Connect\\C
 Do not announce registry installation until all three commands succeed from clean external projects:
 
 ```bash
-npm install @prymestudy/connect@1.0.0
+npm install @prymestudy/connect@1.0.1
 composer require prymestudy/connect:^1.0
-pip install prymestudy-connect==1.0.0
+pip install prymestudy-connect==1.0.1
 ```
 
 A GitHub release by itself does not prove the public registries are usable.

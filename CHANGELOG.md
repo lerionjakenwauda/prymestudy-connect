@@ -6,10 +6,19 @@ The project follows semantic versioning and the compatibility policy in `docs/VE
 
 ## [Unreleased]
 
-- Add a searchable, responsive developer documentation portal and static CI build.
-- Correct SIS/LMS request examples to match the OpenAPI items envelope and current scopes.
-- Harden Python and Node authenticated request URL construction; support traditional P-256 PEM keys in Node signing.
-- Document the dedicated documentation hostname deployment and existing-portal onboarding.
+## [1.0.1] - 2026-12-07
+
+### Fixed
+
+- Reject unsafe absolute or authority-relative authenticated request paths in Python and Node SDKs.
+- Accept traditional P-256 PEM keys in Node signing.
+- Correct SIS/LMS request examples to use the OpenAPI items envelope and current scopes.
+
+### Documentation
+
+- Add existing-portal onboarding guidance and link to the separately maintained developer portal at https://docs.prymestudy.com/.
+
+The Connect API remains v1; this is a backward-compatible SDK patch release.
 
 ## [1.0.0] - 2026-09-18
 
