@@ -32,7 +32,7 @@
 
 ## Developer documentation
 
-The documentation portal source is maintained in this repository. Its intended public address is **https://docs.prymestudy.com/**; until DNS and HTTPS deployment are verified, use [Getting started](docs/GETTING_STARTED.md), [Integration walkthrough](docs/INTEGRATION_WALKTHROUGH.md) and the [OpenAPI contract](openapi/connect-v1.yaml). See [documentation hosting](docs/DOCUMENTATION_HOSTING.md) for deployment instructions.
+The official developer portal is **https://docs.prymestudy.com/**. This public repository contains the SDKs, protocol specifications, integration guides and examples; the hosted website presentation and deployment are maintained separately by PrymeStudy. See [Getting started](docs/GETTING_STARTED.md), [Integration walkthrough](docs/INTEGRATION_WALKTHROUGH.md) and the [OpenAPI contract](openapi/connect-v1.yaml).
 
 ## What is PrymeStudy Connect?
 
