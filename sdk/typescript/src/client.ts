@@ -81,6 +81,16 @@ export class ConnectClient {
     return this.request<UpsertResponse>("POST", "/connect/v1/enrollments:upsert", { items }, idempotencyKey);
   }
 
+  async submitIdentityCardRequest(identity: Record<string, unknown>, photo: Uint8Array, idempotencyKey: string): Promise<{request_id:number;status:string;replayed:boolean}> {
+    if (photo.byteLength < 1 || photo.byteLength > 4194304 || idempotencyKey.length < 16 || idempotencyKey.length > 128) throw new RangeError("Invalid photograph size or idempotency key.");
+    return this.request("POST", "/connect/v1/identity-card-requests", {...identity,photo_base64:Buffer.from(photo).toString("base64")}, idempotencyKey);
+  }
+
+  async getIdentityCardRequest(requestId: number): Promise<{request_id:number;status:string;processing_status:string}> {
+    if (!Number.isSafeInteger(requestId) || requestId < 1) throw new RangeError("Invalid identity request ID.");
+    return this.request("GET", "/connect/v1/identity-card-requests/"+requestId);
+  }
+
   async getSyncJob(jobId: string): Promise<Record<string, unknown>> {
     if (!jobId || jobId.includes("/")) throw new TypeError("jobId must be a non-empty opaque identifier.");
     return this.request<Record<string, unknown>>("GET", `/connect/v1/sync-jobs/${encodeURIComponent(jobId)}`);
