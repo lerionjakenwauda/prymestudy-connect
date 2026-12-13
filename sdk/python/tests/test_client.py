@@ -108,6 +108,36 @@ class ConnectClientTest(unittest.TestCase):
                     client.request("GET", path)
         self.assertEqual(requests, [])
 
+    def test_identity_card_submission_and_polling(self) -> None:
+        import json
+        import base64
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            if request.url.host == "auth.prymestudy.com":
+                return httpx.Response(200, json={"access_token": "pct_test", "expires_in": 300})
+            if request.method == "POST":
+                return httpx.Response(201, json={"request_id": 17, "status": "submitted", "replayed": False})
+            return httpx.Response(200, json={"request_id": 17, "status": "approved", "processing_status": "pending"})
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+            client = ConnectClient(config(scopes=("identity:write", "identity:read")), http=http)
+            payload = {"external_id": "student-1", "matric_number": "PS/001",
+                       "academic_session": "2026/2027", "academic": {"institution": "EXAMPLE"}}
+            result = client.submit_identity_card_request(payload, b"photo", idempotency_key="identity_key_123456")
+            self.assertEqual(result["request_id"], 17)
+            self.assertEqual(client.get_identity_card_request(17)["status"], "approved")
+            with self.assertRaises(ValueError):
+                client.submit_identity_card_request(payload, b"", idempotency_key="identity_key_123456")
+            with self.assertRaises(ValueError):
+                client.get_identity_card_request(0)
+        self.assertEqual(len(requests), 3)
+        self.assertEqual(requests[1].url.path, "/connect/v1/identity-card-requests")
+        self.assertEqual(requests[1].headers["Idempotency-Key"], "identity_key_123456")
+        self.assertEqual(json.loads(requests[1].content)["photo_base64"], base64.b64encode(b"photo").decode())
+        self.assertEqual(requests[2].url.path, "/connect/v1/identity-card-requests/17")
+
     def test_redirect_response_is_not_followed(self) -> None:
         requests: list[httpx.Request] = []
 
