@@ -183,6 +183,65 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/Error' }
 
+  /connect/v1/identity-card-requests:
+    post:
+      operationId: submitIdentityCardRequest
+      summary: Submit one private identity photograph against an existing verified official student mapping
+      description: Requires production-approved identity:write scope, enabled institutional intake and exact academic coverage. Retain the idempotency key across retries. No remote photo URLs.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [external_id, matric_number, academic_session, academic, photo_base64]
+              properties:
+                external_id: {type: string, maxLength: 191}
+                matric_number: {type: string, maxLength: 100}
+                academic_session: {type: string, maxLength: 20}
+                academic:
+                  type: object
+                  required: [institution]
+                  properties:
+                    institution: {type: string}
+                    college: {type: string}
+                    department: {type: string}
+                    programme: {type: string}
+                    level: {type: string}
+                photo_base64:
+                  type: string
+                  contentEncoding: base64
+                  maxLength: 5592408
+                  description: JPEG, PNG or WebP bytes, maximum 4 MiB before encoding.
+      responses:
+        '201':
+          description: Identity request created
+        '200':
+          description: Existing idempotent request
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /connect/v1/identity-card-requests/{registration}:
+    get:
+      operationId: getIdentityCardRequest
+      summary: Poll own identity request status within current academic coverage
+      description: Requires identity:read scope. No photograph or sensitive identity fields are returned.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: registration
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Request status
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
 components:
   securitySchemes:
     bearerAuth:
