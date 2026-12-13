@@ -119,6 +119,19 @@ class ConnectClient:
             idempotency_key=idempotency_key or _random_id("idem"),
         )
 
+    def submit_identity_card_request(self, identity: Mapping[str, Any], photo: bytes, *, idempotency_key: str) -> dict[str, Any]:
+        from base64 import b64encode
+        if not 1 <= len(photo) <= 4194304 or not 16 <= len(idempotency_key) <= 128:
+            raise ValueError("Invalid photograph size or idempotency key")
+        return self.request("POST", "/connect/v1/identity-card-requests",
+                            json={**identity, "photo_base64": b64encode(photo).decode("ascii")},
+                            idempotency_key=idempotency_key)
+
+    def get_identity_card_request(self, request_id: int) -> dict[str, Any]:
+        if isinstance(request_id, bool) or not isinstance(request_id, int) or request_id < 1:
+            raise ValueError("Invalid identity request ID")
+        return self.request("GET", f"/connect/v1/identity-card-requests/{request_id}")
+
     def get_sync_job(self, job_id: str) -> dict[str, Any]:
         if not job_id or "/" in job_id:
             raise ValueError("job_id must be a non-empty opaque identifier")
