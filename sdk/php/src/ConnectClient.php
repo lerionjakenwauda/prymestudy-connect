@@ -51,6 +51,24 @@ final class ConnectClient
         return $this->request('POST', '/connect/v1/enrollments:upsert', ['items' => $enrollments], $idempotencyKey ?? self::randomIdempotencyKey());
     }
 
+    /** Submit one private photograph against an existing official student record.
+     * Retain the same idempotency key when retrying a submission.
+     */
+    public function submitIdentityCardRequest(array $identity, string $photoBytes, string $idempotencyKey): array
+    {
+        if ($photoBytes === '' || strlen($photoBytes) > 4194304 || strlen($idempotencyKey) < 16 || strlen($idempotencyKey) > 128) {
+            throw new \InvalidArgumentException('Photograph must be 1–4194304 bytes and idempotency key 16–128 characters.');
+        }
+        return $this->request('POST', '/connect/v1/identity-card-requests',
+            array_merge($identity, ['photo_base64'=>base64_encode($photoBytes)]), $idempotencyKey);
+    }
+
+    public function getIdentityCardRequest(int $requestId): array
+    {
+        if ($requestId < 1) throw new \InvalidArgumentException('Invalid identity request ID.');
+        return $this->request('GET', '/connect/v1/identity-card-requests/'.$requestId);
+    }
+
     /** @return array<string, mixed> */
     public function getSyncJob(string $jobId): array
     {
