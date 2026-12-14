@@ -211,6 +211,16 @@ paths:
                     department: {type: string}
                     programme: {type: string}
                     level: {type: string}
+                blood_group:
+                  type: string
+                  enum: [A+, A-, B+, B-, AB+, AB-, O+, O-]
+                  description: Optional; requires institutional policy and explicit disclosure authorization.
+                holder_phone:
+                  type: string
+                  maxLength: 40
+                optional_disclosure:
+                  type: boolean
+                  description: True only when the optional fields are authorized for the card.
                 photo_base64:
                   type: string
                   contentEncoding: base64
